@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Review scans</title>
+    <style>
+        div > span {
+            display:block;
+            margin:10px;
+            width:200px;
+            padding:10px;
+            border-radius:10px;
+            outline:3px solid black;
+        }
+    </style>
+</head>
+
+<body>
+    <button onclick="readThem()">Click here to have the times read to you</button>
+    <button style="float:right" onclick="document.querySelector('div').innerHTML+=`<span ondblclick='this.remove()'>${/*prompt('what on earth time')*/'10:30 pm i guess'}</span>`">add time</button>
+    <button onclick="saveAndNext()" style="float:right">save changes and next</button>
+    <p>Steps: Times read to you, add/remove/rearrange w it side by side, next card</p>
+    <img width="500">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.7/Sortable.min.js" integrity="sha512-ri8dokds012Oxz+iFzMs4KNJXVc+h7J1zq6unM1NTtzBLj4jD1R5BWiK6QycK0TdSdkt7zYcIcv6sUPhmYkbdQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <div style="float:right;">
+    </div>
+    <script>
+        const cardNumber = Number(location.href.split("?")[1] || 1)
+        const { readFileSync } = require('node:fs')
+        document.querySelector('img').src = URL.createObjectURL(new Blob([readFileSync(`scan.${cardNumber}.png`)]))
+        // if (localStorage.card_4.length % 2 != 0) alert('houston we got a problem')
+        JSON.parse(localStorage.card_4).times.forEach(one => {
+            document.querySelector('div').innerHTML+=`<span ondblclick='this.remove()'>${one}</span>`
+        })
+        new Sortable(document.querySelector('body > div'), {animation:150})
+        const readThem = () => {
+            let msg = new SpeechSynthesisUtterance();
+            msg.text = JSON.parse(localStorage.card_4).times.join(", ")
+            msg.rate = 1.75
+            window.speechSynthesis.speak(msg);
+        }
+    </script>
+</body>
+
+</html>
