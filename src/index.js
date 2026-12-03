@@ -1,5 +1,6 @@
 const { app, BrowserWindow } = require('electron');
 const path = require('node:path');
+const { spawn } = require('node:child_process');
 
 const createWindow = () => {
 
@@ -28,5 +29,13 @@ app.whenReady().then(() => {
   });
 });
 app.on('window-all-closed', () => {
+  // const logoff = spawn('shutdown', ['/l'], {
+  //   detached: true,
+  //   stdio: 'ignore',
+  //   windowsHide: true
+  // });
+  // unhide when this is actually in its own profile and packaged
+
+  logoff.unref();
   app.quit();
 });

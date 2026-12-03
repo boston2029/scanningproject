@@ -18,9 +18,10 @@
 </head>
 
 <body>
-    <button onclick="readThem()">Click here to have the times read to you</button>
-    <button style="float:right" onclick="document.querySelector('div').innerHTML+=`<span ondblclick='this.remove()'>${/*prompt('what on earth time')*/'10:30 pm i guess'}</span>`">add time</button>
-    <button onclick="saveAndNext()" style="float:right">save changes and next</button>
+    <button onclick="readThem()">Auto-read OG times</button>
+    <button onclick="doneAndNext()" style="float:right">save changes and next</button><br>
+    <button style="float:right" onclick="document.querySelector('div').innerHTML+=`<span ondblclick='this.remove()'>${document.querySelector('input').value}</span>`;document.querySelector('input').value=''">add time</button>
+    <input style="float:right;" type="text" placeholder="time you wanna add (normal format)">
     <p>Steps: Times read to you, add/remove/rearrange w it side by side, next card</p>
     <img width="500">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.7/Sortable.min.js" integrity="sha512-ri8dokds012Oxz+iFzMs4KNJXVc+h7J1zq6unM1NTtzBLj4jD1R5BWiK6QycK0TdSdkt7zYcIcv6sUPhmYkbdQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
@@ -30,16 +31,30 @@
         const cardNumber = Number(location.href.split("?")[1] || 1)
         const { readFileSync } = require('node:fs')
         document.querySelector('img').src = URL.createObjectURL(new Blob([readFileSync(`scan.${cardNumber}.png`)]))
-        // if (localStorage.card_4.length % 2 != 0) alert('houston we got a problem')
-        JSON.parse(localStorage.card_4).times.forEach(one => {
+        if (JSON.parse(localStorage.getItem(`card_${cardNumber}`)).times.length % 2 != 0) alert('At least one time is missing, so make sure you fix it')
+        JSON.parse(localStorage.getItem(`card_${cardNumber}`)).times.forEach(one => {
             document.querySelector('div').innerHTML+=`<span ondblclick='this.remove()'>${one}</span>`
         })
         new Sortable(document.querySelector('body > div'), {animation:150})
         const readThem = () => {
             let msg = new SpeechSynthesisUtterance();
-            msg.text = JSON.parse(localStorage.card_4).times.join(", ")
+            msg.text = Array.from(document.querySelector('div').children).map(a=>a.innerText).join(", ")
             msg.rate = 1.75
             window.speechSynthesis.speak(msg);
+        }
+
+        const doneAndNext = () => {
+            // function: save changes into the localstore, location.href goes to same url with number + 1 (if number already was == 4 then go to next step)
+
+            
+            let stringCheese = JSON.parse(localStorage.getItem(`card_${cardNumber}`))
+            stringCheese.times=Array.from(document.querySelector('div').children).map(a=>a.innerText)
+            localStorage.setItem(`card_${cardNumber}`, JSON.stringify(stringCheese))
+            if (cardNumber == 4) {
+                location.replace("review.html?" + (cardNumber+1))
+            } else {
+                location.replace("calculate.html")
+            }
         }
     </script>
 </body>
