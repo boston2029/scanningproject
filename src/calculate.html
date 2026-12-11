@@ -11,5 +11,70 @@
     look in lightsalmon and port over the functions in a more simplified form.
 
     (you may not even need to convert to schema depending on how it calculates)
+
+    qb idea: instead of 100% automation, instead a "macro palette" that the user can navigate qb but then click for automation of parts
+    <script>
+        let data = {
+
+        }
+        JSON.parse(localStorage.card_1).times
+
+        const convertTo24Hour = (time) => {
+            let [hours, minutes] = time.match(/\d+/g);
+            hours=parseInt(hours);
+            minutes=parseInt(minutes);
+            if (time.toLowerCase().includes('pm') && hours !== 12) {
+                hours += 12
+            } else if (time.toLowerCase().includes('am') && hours === 12) {
+                hours = 0
+            }
+            return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}`
+        }
+
+        const subtractTimes = (time1, time2) => {
+            let [hours1, minutes1] = time1.split(':').map(Number)
+            let [hours2, minutes2] = time2.split(':').map(Number)
+            let diffHours = hours1-hours2
+            let diffMinutes = minutes1-minutes2
+            if (diffMinutes < 0) {
+                diffHours--
+                diffMinutes += 60
+            }
+            if (diffHours < 0) {
+                diffHours+= 24;
+            }
+            return `${diffHours.toString().padStart(2, '0')}:${diffMinutes.toString().padStart(2, '0')}`
+        }
+
+        const addTimes = (timesArray) => {
+            let differences = [];
+            for (let i=0;i<timesArray.length;i+=2) {
+                let time1 = convertTo24Hour(timesArray[i]), time2=convertTo24Hour(timesArray[i+1])
+                differences.push(subtractTimes(time2, time1))
+            }
+
+            let totalHours = 0, totalMinutes = 0;
+
+            differences.forEach((one) => {
+                let [hours, minutes] = one.split(':').map(Number);
+                totalHours += hours;
+                totalMinutes += minutes;
+            })
+
+            totalHours += Math.floor(totalMinutes / 60);
+            totalMinutes %= 60;
+            return `${totalHours}:${totalMinutes}`
+
+        }
+        
+        const employees = 2
+
+        for (let i=2;i<3;i++) {
+            document.body.innerHTML+="<p>" + addTimes(localStorage.getItem("card_"+i)) + "</p>"
+        }
+
+        // 121026 note: So it was saying null something in console, if u run right now it will say that.
+        //              So basically just find out why it's saying that.
+    </script>
 </body>
 </html>
