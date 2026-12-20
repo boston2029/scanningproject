@@ -14,17 +14,34 @@
             border-radius:10px;
             outline:3px solid black;
         }
+
+        button {
+            outline: none;
+            background: #454545;
+            color: white;
+            padding: 10px 20px;
+            border: 3px solid #696969;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+        button:hover{background:#696969}
+        input {
+            outline:none;
+            padding:10px;
+            border-radius:50px;
+            border:3px solid #696969;
+        }
     </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.7/Sortable.min.js" integrity="sha512-ri8dokds012Oxz+iFzMs4KNJXVc+h7J1zq6unM1NTtzBLj4jD1R5BWiK6QycK0TdSdkt7zYcIcv6sUPhmYkbdQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 </head>
 
 <body>
-    <button onclick="readThem()">Auto-read latest times list</button>
-    <button onclick="doneAndNext()" style="float:right">save changes and next</button><br>
-    <button style="float:right" onclick="document.querySelector('div').innerHTML+=`<span ondblclick='this.remove()'>${document.querySelector('input').value}</span>`;document.querySelector('input').value=''">add time</button>
-    <input style="float:right;" type="text" placeholder="time you wanna add (normal format)">
-    <p>Steps: Times read to you, add/remove/rearrange w it side by side, next card</p>
+    <button onclick="readThem()">Read out latest times</button>
+    <button style="float:right;background: #1cc309;" onclick="doneAndNext()">save changes and next</button><br><br>
+    <button style="float:right;border-top-left-radius:0;border-bottom-left-radius:0;" onclick="document.querySelector('div').innerHTML+=`<span ondblclick='this.remove()'>${document.querySelector('input').value}</span>`;document.querySelector('input').value=''">add time</button>
+    <input style="float:right;border-top-right-radius:0;border-bottom-right-radius:0;" type="text" placeholder="time e.g. 3:45 PM"><br>
     <img width="500">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.7/Sortable.min.js" integrity="sha512-ri8dokds012Oxz+iFzMs4KNJXVc+h7J1zq6unM1NTtzBLj4jD1R5BWiK6QycK0TdSdkt7zYcIcv6sUPhmYkbdQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
     <div style="float:right;">
     </div>
     <script>
