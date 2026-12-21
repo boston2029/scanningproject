@@ -17,8 +17,8 @@ const createWindow = () => {
 
 
   // mainWindow.loadFile(path.join(__dirname, 'index.html'));
-  // mainWindow.loadFile(path.join(__dirname, 'review.html'));
-  mainWindow.loadFile(path.join(__dirname, 'calculate.html'));
+  mainWindow.loadFile(path.join(__dirname, 'review.html'));
+  // mainWindow.loadFile(path.join(__dirname, 'calculate.html'));
 };
 app.whenReady().then(() => {
   createWindow();
