@@ -6,13 +6,8 @@
     <title>Calculate</title>
 </head>
 <body>
-    <h1>We're calculating the cards...</h1>
-
-    look in lightsalmon and port over the functions in a more simplified form.
-
-    (you may not even need to convert to schema depending on how it calculates)
-
-    qb idea: instead of 100% automation, instead a "macro palette" that the user can navigate qb but then click for automation of parts
+    <h1>Calculations:</h1>
+    <h2>Pay: $15/hr</h2>
     <script>
         let data = {
 
@@ -63,18 +58,21 @@
 
             totalHours += Math.floor(totalMinutes / 60);
             totalMinutes %= 60;
-            return `${totalHours}:${totalMinutes}`
+            return [totalHours, totalMinutes]
 
         }
         
         const employees = 2
 
-        for (let i=2;i<3;i++) {
-            document.body.innerHTML+="<p>" + addTimes(localStorage.getItem("card_"+i)) + "</p>"
+        for (let i=1;i<=4;i++) {
+            const [hours, minutes] = addTimes(JSON.parse(localStorage.getItem("card_"+i)).times)
+            
+            document.body.innerHTML+=`<p>${hours} hours & ${minutes} minutes</p><p>Total Pay: $${(hours + minutes/60)*15}</p><br>`
         }
-
-        // 121026 note: So it was saying null something in console, if u run right now it will say that.
-        //              So basically just find out why it's saying that.
+        document.body.innerHTML+=`<button onclick="done()">Done</button>`
+        function done() {
+            window.close()
+        }
     </script>
 </body>
 </html>

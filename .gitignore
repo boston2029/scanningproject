@@ -147,7 +147,7 @@ out/
 
 # Scan PNGS
 
-/*.png
+# /*.png
 
 # scanner files
 scanner/

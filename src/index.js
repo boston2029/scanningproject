@@ -16,8 +16,8 @@ const createWindow = () => {
   });
 
 
-  // mainWindow.loadFile(path.join(__dirname, 'index.html'));
-  mainWindow.loadFile(path.join(__dirname, 'review.html'));
+  mainWindow.loadFile(path.join(__dirname, 'index.html'));
+  // mainWindow.loadFile(path.join(__dirname, 'review.html'));
   // mainWindow.loadFile(path.join(__dirname, 'calculate.html'));
 };
 app.whenReady().then(() => {
@@ -35,8 +35,9 @@ app.on('window-all-closed', () => {
   //   stdio: 'ignore',
   //   windowsHide: true
   // });
-  // unhide when this is actually in its own profile and packaged
-
-  // logoff.unref();
+  
+  // uncomment when this is actually in its own profile and packaged
+  
   app.quit();
+  // logoff.unref(); which will go first not sure
 });

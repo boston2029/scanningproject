@@ -46,8 +46,7 @@
     </div>
     <script>
         const cardNumber = Number(location.href.split("?")[1] || 1)
-        const { readFileSync } = require('node:fs')
-        document.querySelector('img').src = URL.createObjectURL(new Blob([readFileSync(`scan.${cardNumber}.png`)]))
+        document.querySelector('img').src = `./scan.${cardNumber}.png`
         if (JSON.parse(localStorage.getItem(`card_${cardNumber}`)).times.length % 2 != 0) alert('At least one time is missing, so make sure you fix it')
         JSON.parse(localStorage.getItem(`card_${cardNumber}`)).times.forEach(one => {
             document.querySelector('div').innerHTML+=`<span ondblclick='this.remove()'>${one}</span>`
@@ -67,7 +66,7 @@
             let stringCheese = JSON.parse(localStorage.getItem(`card_${cardNumber}`))
             stringCheese.times=Array.from(document.querySelector('div').children).map(a=>a.innerText)
             localStorage.setItem(`card_${cardNumber}`, JSON.stringify(stringCheese))
-            if (cardNumber == 4) {
+            if (cardNumber != 4) {
                 location.replace("review.html?" + (cardNumber+1))
             } else {
                 location.replace("calculate.html")

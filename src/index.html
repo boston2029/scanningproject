@@ -7,118 +7,137 @@
 </head>
 
 <body>
-  <h1>Press scan to start</h1>
-  <button onclick="scan()">Scan lol</button>
-  <button>Or use sample data!</button>
+  <h1>ScanningProject - alpha</h1>
+  <p>What to do: "scan" in the time cards. Once they are processed, review the times' accuracy, make changes, and see the calculations!</p>
+  <i>Note: AI/OCR processing can take some time.</i><br><br>
+  <input style="width:300px" type="text" placeholder="Paste your ai.hackclub.com API key here"><br>
+  <label><input onchange="document.querySelector('input[type=text]').disabled=this.checked;if (this.checked) {document.querySelector('input[type=text]').value=''}" type="checkbox">Skip AI step (if you don't have an API key; uses sample JSON)<br><br></label>
+  <button onclick="scan()">"Scan" (uses sample card images)</button>
   <script>
     const { spawn } = require('node:child_process');
     const { join } = require('node:path');
     const { readFileSync, writeFileSync } = require('node:fs');
+    const path = require('path')
 
     const scan = () => {
-      // alert("Place the cards horizontally with the top on the left side and the back side facing you (add GIF) then press OK");
+      // trigger adf scanner
+
+      // alert("Place the cards horizontally with the top on the left side and the back side facing you (add GIF later) then press OK");
       // const task = spawn('scanner\\NAPS2.Console.exe', ['-o', join(process.cwd(), `scan.png`), '--driver', 'twain', '--device', "EPSON RR-620W", '--bitdepth', 'color', '--dpi', '300', '--pagesize', '8.25x3.375in', '--force']);
       // task.on('close', (code) => {
       //   if (code === 0) {
       //     process()
       //   } else {}
       // })
-      // commented for testing purposes
+      // commented for testing purposes tho
 
       process()
     }
 
     /* for process() */
     const employees = 2;
-    const api_key = "sk-hc-v1-e99b2ecc5176423162da8eb5f2c0832f7f5b6f1786a8b1dcd3182a5399d4b71e";
+    let api_key = "";
     const url = "https://ai.hackclub.com/proxy/v1/chat/completions";
 
     const process = async () => {
-      document.querySelector('h1').innerText = "Processing...";
+      api_key = document.querySelector('value') || ""
+
+      if (api_key == "") {
+        // sample data
+        localStorage.setItem("card_1", "{\"card_number\":1,\"admin_hours\":{\"hours\":0,\"minutes\":0},\"dates\":[\"26 NOV 2\",\"26 NOV 2\",\"26 NOV 4\",\"26 NOV 4\",\"26 NOV 5\",\"26 NOV 5\"],\"times\":[\"3:34 PM\",\"1:00 PM\",\"12:01 PM\",\"3:11 PM\",\"4:03 PM\",\"6:44 PM\"]}")
+        localStorage.setItem("card_2", "{\"card_number\":2,\"admin_hours\":{\"hours\":0,\"minutes\":0},\"dates\":[\"26 NOV 10\",\"26 NOV 10\",\"26 NOV 10\",\"26 NOV 10\",\"26 NOV 12\",\"26 NOV 12\",\"26 NOV 12\",\"26 NOV 12\"],\"times\":[\"3:35 PM\",\"6:20 PM\",\"12:03 PM\",\"2:47 PM\",\"12:05 PM\",\"2:13 PM\",\"4:02 PM\",\"6:22 PM\"]}")
+        localStorage.setItem("card_3", "{\"card_number\":1,\"admin_hours\":{\"hours\":0,\"minutes\":0},\"dates\":[\"'26 NOV 2\",\"'26 NOV 3\",\"'26 NOV 5\",\"'26 NOV 6\"],\"times\":[\"9:44 AM\",\"2:05 PM\",\"3:24 PM\",\"6:30 PM\",\"9:42 AM\",\"2:01 PM\",\"3:24 PM\",\"4:30 PM\",\"9:50 AM\",\"2:24 PM\",\"3:29 PM\",\"6:26 PM\",\"9:45 AM\",\"3:42 PM\",\"5:12 PM\"]}")
+        localStorage.setItem("card_4", "{\"card_number\":2,\"admin_hours\":{\"hours\":4,\"minutes\":20},\"dates\":[\"26 NOV 9\",\"26 NOV 10\",\"26 NOV 12\",\"26 NOV 13\"],\"times\":[\"9:47 AM\",\"2:00 PM\",\"3:25 PM\",\"5:19 PM\",\"9:52 AM\",\"3:25 PM\",\"6:10 PM\",\"9:48 AM\",\"2:13 PM\",\"3:28 PM\",\"5:35 PM\",\"9:44 AM\",\"2:50 PM\"]}")
+        location.replace("review.html")
+        return
+      }
+
+      document.querySelector('h1').innerText = "Processing... this may take some time. (0/4 complete)";
       document.querySelector('button').disabled = true;
       for (let i = 1; i <= 2*employees; i++) {
-      // let i = 4
-      let b64 = readFileSync("scan." + i + ".png").toString('base64');
-      const img = new Image();
-      img.src=`data:image/png;base64,${b64}`
-      await img.decode()
-      const canvas = document.createElement('canvas');canvas.width=img.width;canvas.height=img.height;
-      const ctx = canvas.getContext("2d");ctx.drawImage(img,0,0);ctx.fillRect(2, 0, 631, 277);b64=canvas.toDataURL("image/png")
-      // writeFileSync("test_redacted.png", canvas.toDataURL("image/png").split(",")[1], "base64")
-      // return
+        // let i = 4
+        let b64 = readFileSync(path.join(__dirname, "scan." + i + ".png")).toString('base64');
+        const img = new Image();
+        img.src=`data:image/png;base64,${b64}`
+        await img.decode()
+        // redact employee name
+        const canvas = document.createElement('canvas');canvas.width=img.width;canvas.height=img.height;
+        const ctx = canvas.getContext("2d");ctx.drawImage(img,0,0);ctx.fillRect(2, 0, 631, 277);b64=canvas.toDataURL("image/png")
+        // return
 
-      const schema = {
-        type: "json_schema",
-        json_schema: {
-          name: "timecard_extraction",
-          strict: true,
-          schema: {
-            type: "object",
-            properties: {
-              card_number: {
-                type: ["integer", "null"],
-                description: "The number, either 1 or 2, identifying this card."
-              },
-              admin_hours: {
-                type: "object",
-                description: "Total admin hours, if applicable, broken into hours and minutes. Set both to 0 if none are present.",
-                properties: {
-                  hours: {type: "integer"},
-                  minutes: {type: "integer"}
+        const schema = {
+          type: "json_schema",
+          json_schema: {
+            name: "timecard_extraction",
+            strict: true,
+            schema: {
+              type: "object",
+              properties: {
+                card_number: {
+                  type: ["integer", "null"],
+                  description: "The number, either 1 or 2, identifying this card."
                 },
-                required: ["hours", "minutes"],
-                additionalProperties: false
-              },
-              dates: {
-                type: "array",
-                items: {type:"string"},
-                description: "All dates present on the card, kept separate from times."
-              },
-              times: {
-                type: "array",
-                items: {type: "string", pattern: "^(1[0-2]|[1-9]):[0-5][0-9] (AM|PM)$",},
-                description: "All clock times in top to bottom order. Do not include dates."
-              }
-            },
-            required: ["card_number", "admin_hours", "dates", "times"],
-            additionalProperties: false
-          }
-        }
-      };
-      const payload = {
-        model: "openai/gpt-4o-mini",
-        messages: [
-          {
-            "role": "user",
-            "content": [
-              {
-                "type": "text",
-                "text": "Extract timecard details. List clock times in top-to-bottom order, keeping dates separate from times."
-              },
-              {
-                "type": "image_url",
-                "image_url": {
-                  "url": b64,
-                  "detail": "high"
+                admin_hours: {
+                  type: "object",
+                  description: "Total admin hours, if applicable, broken into hours and minutes. Set both to 0 if none are present.",
+                  properties: {
+                    hours: {type: "integer"},
+                    minutes: {type: "integer"}
+                  },
+                  required: ["hours", "minutes"],
+                  additionalProperties: false
+                },
+                dates: {
+                  type: "array",
+                  items: {type:"string"},
+                  description: "All dates present on the card, kept separate from times."
+                },
+                times: {
+                  type: "array",
+                  items: {type: "string", pattern: "^(1[0-2]|[1-9]):[0-5][0-9] (AM|PM)$",},
+                  description: "All clock times in top to bottom order. Do not include dates."
                 }
-              }
-            ]
+              },
+              required: ["card_number", "admin_hours", "dates", "times"],
+              additionalProperties: false
+            }
           }
-        ],
-        response_format: schema
-      }
-      const response = await fetch(url, {
-        method: "POST",
-        headers: {
-          "Authorization": `Bearer ${api_key}`,
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify(payload)
-      })
-      const data = await response.json();
-      console.log(data.choices[0].message.content)
-      // sessionStorage.setItem("card_"+i, data.choices[0].message.content)
-      localStorage.setItem("card_"+i, data.choices[0].message.content)
+        };
+        const payload = {
+          model: "openai/gpt-4o-mini",
+          messages: [
+            {
+              "role": "user",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Extract timecard details. List clock times in top-to-bottom order, keeping dates separate from times."
+                },
+                {
+                  "type": "image_url",
+                  "image_url": {
+                    "url": b64,
+                    "detail": "high"
+                  }
+                }
+              ]
+            }
+          ],
+          response_format: schema
+        }
+        const response = await fetch(url, {
+          method: "POST",
+          headers: {
+            "Authorization": `Bearer ${api_key}`,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(payload)
+        })
+        const data = await response.json();
+        console.log(data.choices[0].message.content)
+        // sessionStorage.setItem("card_"+i, data.choices[0].message.content)
+        localStorage.setItem("card_"+i, data.choices[0].message.content)
+        document.querySelector('h1').innerText = `Processing... this may take some time. (${i}/${employees*2} complete)`;
       } // comment this out to disable loops
 
       location.replace("review.html")
