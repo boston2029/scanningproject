@@ -22,3 +22,17 @@ Hello, this is scanningproject. It's a demo/PoC of being able to go from card sc
 6. Repeat these steps for all 4 cards.
 7. Once done, it should show all 4 time totals and pay calculations assuming a $15/hr pay rate. If all 4 did **not** show, there was a calculation error in the first missing calculation.
 8. You can then press Done to exit the program. (Alt + F4 if it is not showing)
+
+## Screenshots
+
+Starting page:
+
+<img width="1514" height="823" alt="ss1" src="https://github.com/user-attachments/assets/a547f782-d54f-44f0-9d0b-5809c9a173c5" />
+
+Review page:
+
+<img width="3781" height="1291" alt="ss2" src="https://github.com/user-attachments/assets/86e1430f-a321-485d-be2f-918bb76f1bd8" />
+
+Calculations/result page:
+
+<img width="1195" height="708" alt="ss3" src="https://github.com/user-attachments/assets/5411ae53-573a-4931-bba5-d96727a26462" />
